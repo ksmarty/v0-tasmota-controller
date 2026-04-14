@@ -18,8 +18,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Plus, Zap } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import type { TasmotaDevice } from '@/lib/tasmota'
+import { IconPicker } from '@/components/icon-picker'
 
 interface AddDeviceDialogProps {
   onAdd: (device: Omit<TasmotaDevice, 'id' | 'isOn' | 'lastSeen'>) => void
@@ -31,15 +32,18 @@ export function AddDeviceDialog({ onAdd, variant = 'default' }: AddDeviceDialogP
   const [name, setName] = useState('')
   const [ip, setIp] = useState('')
   const [type, setType] = useState<TasmotaDevice['type']>('switch')
+  const [icon, setIcon] = useState<string | undefined>()
+  const [iconPickerOpen, setIconPickerOpen] = useState(false)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim() || !ip.trim()) return
     
-    onAdd({ name: name.trim(), ip: ip.trim(), type })
+    onAdd({ name: name.trim(), ip: ip.trim(), type, icon })
     setName('')
     setIp('')
     setType('switch')
+    setIcon(undefined)
     setOpen(false)
   }
 
@@ -108,6 +112,16 @@ export function AddDeviceDialog({ onAdd, variant = 'default' }: AddDeviceDialogP
               </SelectContent>
             </Select>
           </div>
+          <div className="space-y-2">
+            <Label>Icon (optional)</Label>
+            <button
+              type="button"
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-md border border-input bg-transparent text-sm hover:bg-muted/40 transition-colors text-left"
+              onClick={() => setIconPickerOpen(true)}
+            >
+              <span className="text-muted-foreground">{icon ? `Selected: ${icon}` : 'Choose an icon...'}</span>
+            </button>
+          </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
@@ -118,6 +132,13 @@ export function AddDeviceDialog({ onAdd, variant = 'default' }: AddDeviceDialogP
           </div>
         </form>
       </DialogContent>
+
+      <IconPicker
+        value={icon}
+        onChange={setIcon}
+        open={iconPickerOpen}
+        onOpenChange={setIconPickerOpen}
+      />
     </Dialog>
   )
 }
