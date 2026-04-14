@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Search, Lightbulb, Plug, Power, Fan, Droplets, Thermometer, Lock, Eye, Music, Tv, Sofa, Coffee, Bath, Microwave, Washer, Wind, Flame } from 'lucide-react'
+import { Search, Lightbulb, Plug, Power, Fan, Droplets, Thermometer, Lock, Eye, Music, Tv, Sofa, Coffee, Bath, Microwave, Wind, Flame } from 'lucide-react'
 
 // Material icon names with keywords for fuzzy search
 const MATERIAL_ICONS = [
@@ -28,7 +28,6 @@ const MATERIAL_ICONS = [
   { name: 'coffee', label: 'Kitchen', icon: Coffee, keywords: ['kitchen', 'coffee', 'appliance', 'food'] },
   { name: 'bath', label: 'Bathroom', icon: Bath, keywords: ['bath', 'bathroom', 'shower', 'water'] },
   { name: 'microwave', label: 'Microwave', icon: Microwave, keywords: ['microwave', 'oven', 'cooking', 'kitchen'] },
-  { name: 'washer', label: 'Washer', icon: Washer, keywords: ['washer', 'laundry', 'washing', 'dryer'] },
   { name: 'wind', label: 'AC', icon: Wind, keywords: ['air', 'conditioning', 'cool', 'wind'] },
   { name: 'flame', label: 'Heater', icon: Flame, keywords: ['heater', 'heat', 'flame', 'fire'] },
 ]

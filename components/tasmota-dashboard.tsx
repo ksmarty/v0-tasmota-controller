@@ -10,7 +10,6 @@ import { AppSidebar } from '@/components/app-sidebar'
 import { Zap } from 'lucide-react'
 import type { TasmotaDevice } from '@/lib/tasmota'
 import { checkDeviceHealth } from '@/lib/tasmota'
-import { useCallback } from 'react'
 
 interface LogEntry {
   timestamp: string

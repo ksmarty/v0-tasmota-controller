@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Lightbulb, Plug, Power, Settings, Loader2, Fan, Droplets, Thermometer, Lock, Eye, Music, Tv, Sofa, Coffee, Bath, Microwave, Washer, Wind, Flame } from 'lucide-react'
+import { Lightbulb, Plug, Power, Settings, Loader2, Fan, Droplets, Thermometer, Lock, Eye, Music, Tv, Sofa, Coffee, Bath, Microwave, Wind, Flame } from 'lucide-react'
 import type { TasmotaDevice } from '@/lib/tasmota'
 import { toggleDevice, checkDeviceHealth } from '@/lib/tasmota'
 
@@ -28,7 +28,6 @@ const deviceIcons: Record<string, React.ComponentType<{ className?: string }>> =
   coffee: Coffee,
   bath: Bath,
   microwave: Microwave,
-  washer: Washer,
   wind: Wind,
   flame: Flame,
 }
