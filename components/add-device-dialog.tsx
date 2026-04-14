@@ -18,14 +18,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Plus } from 'lucide-react'
+import { Plus, Zap } from 'lucide-react'
 import type { TasmotaDevice } from '@/lib/tasmota'
 
 interface AddDeviceDialogProps {
   onAdd: (device: Omit<TasmotaDevice, 'id' | 'isOn' | 'lastSeen'>) => void
+  variant?: 'default' | 'compact' | 'empty'
 }
 
-export function AddDeviceDialog({ onAdd }: AddDeviceDialogProps) {
+export function AddDeviceDialog({ onAdd, variant = 'default' }: AddDeviceDialogProps) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [ip, setIp] = useState('')
@@ -42,13 +43,34 @@ export function AddDeviceDialog({ onAdd }: AddDeviceDialogProps) {
     setOpen(false)
   }
 
+  const triggerButton = () => {
+    if (variant === 'compact') {
+      return (
+        <Button size="icon" variant="ghost" className="h-9 w-9">
+          <Plus className="h-5 w-5" />
+        </Button>
+      )
+    }
+    if (variant === 'empty') {
+      return (
+        <Button size="lg" className="gap-2">
+          <Plus className="h-5 w-5" />
+          Add Your First Device
+        </Button>
+      )
+    }
+    return (
+      <Button className="gap-2">
+        <Plus className="h-4 w-4" />
+        Add Device
+      </Button>
+    )
+  }
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="gap-2">
-          <Plus className="h-4 w-4" />
-          Add Device
-        </Button>
+        {triggerButton()}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Home, Power, PowerOff, Loader2 } from 'lucide-react'
 import type { TasmotaDevice } from '@/lib/tasmota'
@@ -36,50 +36,47 @@ export function WholeHomeControls({ devices, onAllToggle }: WholeHomeControlsPro
 
   return (
     <Card className="bg-card border-border">
-      <CardContent className="p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2.5 rounded-lg bg-primary/10 text-primary">
-            <Home className="h-5 w-5" />
-          </div>
-          <div>
-            <h2 className="font-semibold text-foreground">Whole Home</h2>
-            <p className="text-sm text-muted-foreground">
-              {totalCount === 0 
-                ? 'No devices' 
-                : `${activeCount} of ${totalCount} devices on`
-              }
-            </p>
-          </div>
+      <div className="p-3 flex items-center gap-3">
+        <div className="p-2 rounded-lg bg-primary/10 text-primary flex-shrink-0">
+          <Home className="h-4 w-4" />
         </div>
-        <div className="flex gap-3">
+        <div className="flex-1 min-w-0">
+          <h2 className="font-medium text-foreground text-sm">Whole Home</h2>
+          <p className="text-xs text-muted-foreground">
+            {activeCount} of {totalCount} on
+          </p>
+        </div>
+        <div className="flex gap-2">
           <Button
             variant="outline"
-            className="flex-1 gap-2"
+            size="sm"
+            className="gap-1.5 h-8"
             onClick={handleAllOn}
             disabled={totalCount === 0 || isLoading !== null}
           >
             {isLoading === 'on' ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Power className="h-4 w-4" />
+              <Power className="h-3.5 w-3.5" />
             )}
             All On
           </Button>
           <Button
             variant="outline"
-            className="flex-1 gap-2"
+            size="sm"
+            className="gap-1.5 h-8"
             onClick={handleAllOff}
             disabled={totalCount === 0 || isLoading !== null}
           >
             {isLoading === 'off' ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <PowerOff className="h-4 w-4" />
+              <PowerOff className="h-3.5 w-3.5" />
             )}
             All Off
           </Button>
         </div>
-      </CardContent>
+      </div>
     </Card>
   )
 }
