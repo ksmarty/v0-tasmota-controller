@@ -10,7 +10,9 @@ import {
 } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Menu, ScrollText, Info, Wifi, Trash2 } from 'lucide-react'
+import { Menu, ScrollText, Info, Wifi, Trash2, FileJson } from 'lucide-react'
+import { ImportExportDialog } from '@/components/import-export'
+import type { TasmotaDevice } from '@/lib/tasmota'
 
 interface LogEntry {
   timestamp: string
@@ -23,10 +25,13 @@ interface AppSidebarProps {
   onClearLogs: () => void
   deviceCount: number
   activeCount: number
+  devices: TasmotaDevice[]
+  onImportDevices: (devices: TasmotaDevice[]) => void
 }
 
-export function AppSidebar({ logs, onClearLogs, deviceCount, activeCount }: AppSidebarProps) {
+export function AppSidebar({ logs, onClearLogs, deviceCount, activeCount, devices, onImportDevices }: AppSidebarProps) {
   const [open, setOpen] = useState(false)
+  const [importExportOpen, setImportExportOpen] = useState(false)
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -64,6 +69,22 @@ export function AppSidebar({ logs, onClearLogs, deviceCount, activeCount }: AppS
                 </span>
               </div>
             </div>
+          </div>
+
+          {/* Import/Export Section */}
+          <div className="p-4 border-b border-border">
+            <Button
+              onClick={() => {
+                setImportExportOpen(true)
+                setOpen(false)
+              }}
+              className="w-full justify-center gap-2"
+              variant="outline"
+              size="sm"
+            >
+              <FileJson className="h-4 w-4" />
+              Import / Export
+            </Button>
           </div>
 
           {/* Logs Section */}
@@ -115,6 +136,13 @@ export function AppSidebar({ logs, onClearLogs, deviceCount, activeCount }: AppS
           </div>
         </div>
       </SheetContent>
+
+      <ImportExportDialog
+        open={importExportOpen}
+        onOpenChange={setImportExportOpen}
+        devices={devices}
+        onImport={onImportDevices}
+      />
     </Sheet>
   )
 }

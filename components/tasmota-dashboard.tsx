@@ -9,6 +9,8 @@ import { WholeHomeControls } from '@/components/whole-home-controls'
 import { AppSidebar } from '@/components/app-sidebar'
 import { Zap } from 'lucide-react'
 import type { TasmotaDevice } from '@/lib/tasmota'
+import { checkDeviceHealth } from '@/lib/tasmota'
+import { useCallback } from 'react'
 
 interface LogEntry {
   timestamp: string
@@ -26,11 +28,18 @@ export function TasmotaDashboard() {
     setLogs((prev) => [{ timestamp, message, type }, ...prev].slice(0, 50))
   }, [])
 
-  const handleToggle = (id: string, isOn: boolean) => {
+  const handleToggle = async (id: string, isOn: boolean) => {
     const device = devices.find((d) => d.id === id)
-    updateDevice(id, { isOn, lastSeen: new Date().toISOString() })
+    const isOnline = await checkDeviceHealth(device?.ip || '')
+    
     if (device) {
-      addLog(`${device.name} turned ${isOn ? 'on' : 'off'}`, 'success')
+      if (isOnline) {
+        updateDevice(id, { isOn, lastSeen: new Date().toISOString(), isOnline: true })
+        addLog(`${device.name} turned ${isOn ? 'on' : 'off'}`, 'success')
+      } else {
+        addLog(`Unable to connect to ${device.name}`, 'error')
+        updateDevice(id, { isOnline: false })
+      }
     }
   }
 
@@ -57,6 +66,20 @@ export function TasmotaDashboard() {
     addLog(`All devices turned ${isOn ? 'on' : 'off'}`, 'success')
   }
 
+  const handleImportDevices = useCallback((importedDevices: TasmotaDevice[]) => {
+    // Clear existing devices and add imported ones
+    devices.forEach((d) => removeDevice(d.id))
+    importedDevices.forEach((device) => {
+      addDevice({
+        name: device.name,
+        ip: device.ip,
+        type: device.type,
+        icon: device.icon,
+      })
+    })
+    addLog(`Imported ${importedDevices.length} devices`, 'success')
+  }, [devices, removeDevice, addDevice, addLog])
+
   const activeCount = devices.filter((d) => d.isOn).length
 
   if (!isLoaded) {
@@ -77,12 +100,14 @@ export function TasmotaDashboard() {
               onClearLogs={() => setLogs([])}
               deviceCount={devices.length}
               activeCount={activeCount}
+              devices={devices}
+              onImportDevices={handleImportDevices}
             />
             <div className="flex items-center gap-2">
               <div className="p-1.5 rounded-lg bg-primary text-primary-foreground">
                 <Zap className="h-4 w-4" />
               </div>
-              <h1 className="font-semibold text-foreground text-sm">Tasmota</h1>
+              <h1 className="font-semibold text-foreground text-sm">Tasmota Controller</h1>
             </div>
           </div>
           {devices.length > 0 && (

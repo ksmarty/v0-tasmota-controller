@@ -17,7 +17,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { IconPicker } from '@/components/icon-picker'
 import type { TasmotaDevice } from '@/lib/tasmota'
+import { Lightbulb } from 'lucide-react'
 
 interface EditDeviceDialogProps {
   device: TasmotaDevice | null
@@ -37,12 +39,15 @@ export function EditDeviceDialog({
   const [name, setName] = useState('')
   const [ip, setIp] = useState('')
   const [type, setType] = useState<TasmotaDevice['type']>('switch')
+  const [icon, setIcon] = useState<string | undefined>()
+  const [iconPickerOpen, setIconPickerOpen] = useState(false)
 
   useEffect(() => {
     if (device) {
       setName(device.name)
       setIp(device.ip)
       setType(device.type)
+      setIcon(device.icon)
     }
   }, [device])
 
@@ -50,7 +55,7 @@ export function EditDeviceDialog({
     e.preventDefault()
     if (!device || !name.trim() || !ip.trim()) return
     
-    onSave(device.id, { name: name.trim(), ip: ip.trim(), type })
+    onSave(device.id, { name: name.trim(), ip: ip.trim(), type, icon })
     onOpenChange(false)
   }
 
@@ -74,6 +79,7 @@ export function EditDeviceDialog({
               placeholder="Living Room Light"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              autoComplete="off"
             />
           </div>
           <div className="space-y-2">
@@ -98,6 +104,20 @@ export function EditDeviceDialog({
               </SelectContent>
             </Select>
           </div>
+          <div className="space-y-2">
+            <Label>Custom Icon</Label>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full justify-between"
+              onClick={() => setIconPickerOpen(true)}
+            >
+              <span className="flex items-center gap-2">
+                <Lightbulb className="h-4 w-4" />
+                {icon ? `Selected: ${icon}` : 'Choose icon...'}
+              </span>
+            </Button>
+          </div>
           <div className="flex justify-between pt-2">
             <Button 
               type="button" 
@@ -117,6 +137,13 @@ export function EditDeviceDialog({
           </div>
         </form>
       </DialogContent>
+
+      <IconPicker
+        value={icon}
+        onChange={setIcon}
+        open={iconPickerOpen}
+        onOpenChange={setIconPickerOpen}
+      />
     </Dialog>
   )
 }
