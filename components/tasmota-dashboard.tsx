@@ -1,6 +1,22 @@
 'use client'
 
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback } from 'react'
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
 import { useDevices } from '@/hooks/use-devices'
 import { DeviceCard } from '@/components/device-card'
 import { AddDeviceDialog } from '@/components/add-device-dialog'
@@ -24,9 +40,11 @@ export function TasmotaDashboard() {
   const [logs, setLogs] = useState<LogEntry[]>([])
   const [editMode, setEditMode] = useState(false)
 
-  // Drag state
-  const dragIndex = useRef<number | null>(null)
-  const dragOverIndex = useRef<number | null>(null)
+  const sensors = useSensors(
+    useSensor(PointerSensor, { distance: 8 }),
+    useSensor(TouchSensor, { distance: 8 }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  )
 
   const addLog = useCallback((message: string, type: LogEntry['type'] = 'info') => {
     const timestamp = new Date().toLocaleTimeString()
@@ -82,25 +100,17 @@ export function TasmotaDashboard() {
     if (device) updateDevice(id, { halfWidth: !device.halfWidth })
   }
 
-  // Drag handlers
-  const handleDragStart = (index: number) => {
-    dragIndex.current = index
-  }
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
+    if (!over) return
+    if (active.id === over.id) return
 
-  const handleDragEnter = (index: number) => {
-    dragOverIndex.current = index
-  }
+    const oldIndex = devices.findIndex((d) => d.id === active.id)
+    const newIndex = devices.findIndex((d) => d.id === over.id)
 
-  const handleDragEnd = () => {
-    if (dragIndex.current === null || dragOverIndex.current === null) return
-    if (dragIndex.current === dragOverIndex.current) return
-
-    const reordered = [...devices]
-    const [moved] = reordered.splice(dragIndex.current, 1)
-    reordered.splice(dragOverIndex.current, 0, moved)
-    reorderDevices(reordered)
-    dragIndex.current = null
-    dragOverIndex.current = null
+    if (oldIndex >= 0 && newIndex >= 0) {
+      reorderDevices(arrayMove(devices, oldIndex, newIndex))
+    }
   }
 
   const activeCount = devices.filter((d) => d.isOn).length
@@ -178,30 +188,31 @@ export function TasmotaDashboard() {
             <AddDeviceDialog onAdd={handleAddDevice} variant="empty" />
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-2">
-            {devices.map((device, index) => (
-              <div
-                key={device.id}
-                draggable={editMode}
-                onDragStart={() => handleDragStart(index)}
-                onDragEnter={() => handleDragEnter(index)}
-                onDragEnd={handleDragEnd}
-                onDragOver={(e) => e.preventDefault()}
-                className={`${device.halfWidth ? 'col-span-1' : 'col-span-2'} transition-opacity ${
-                  editMode ? 'opacity-100' : ''
-                }`}
-              >
-                <DeviceCard
-                  device={device}
-                  onToggle={handleToggle}
-                  onEdit={setEditingDevice}
-                  editMode={editMode}
-                  onToggleHalfWidth={handleToggleHalfWidth}
-                  dragHandleProps={{}}
-                />
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext items={devices.map(d => d.id)} strategy={verticalListSortingStrategy}>
+              <div className="grid grid-cols-2 gap-2">
+                {devices.map((device) => (
+                  <div
+                    key={device.id}
+                    className={`${device.halfWidth ? 'col-span-1' : 'col-span-2'}`}
+                  >
+                    <DeviceCard
+                      device={device}
+                      onToggle={handleToggle}
+                      onEdit={setEditingDevice}
+                      editMode={editMode}
+                      onToggleHalfWidth={handleToggleHalfWidth}
+                      dragHandleProps={{}}
+                    />
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </SortableContext>
+          </DndContext>
         )}
       </main>
 

@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import {
@@ -91,9 +93,11 @@ const typeIcons = {
   plug: Plug,
 }
 
-export function DeviceCard({ device, onToggle, onEdit, editMode, onToggleHalfWidth, dragHandleProps }: DeviceCardProps) {
+export function DeviceCard({ device, onToggle, onEdit, editMode, onToggleHalfWidth }: DeviceCardProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [isOnline, setIsOnline] = useState(true)
+
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useSortable({ id: device.id })
 
   const customIcon = device.icon ? deviceIcons[device.icon] : null
   const Icon = customIcon || typeIcons[device.type]
@@ -121,25 +125,34 @@ export function DeviceCard({ device, onToggle, onEdit, editMode, onToggleHalfWid
   }
 
   return (
-    <Card
-      className={`relative overflow-hidden transition-all duration-200 ${
-        editMode
-          ? 'border-border/60 cursor-default ring-2 ring-primary/20'
-          : !isOnline
-            ? 'opacity-50 border-destructive/30 cursor-not-allowed'
-            : 'cursor-pointer active:scale-[0.98]'
-      } ${
-        device.isOn && isOnline && !editMode
-          ? 'border-primary/50 bg-primary/5'
-          : 'bg-card hover:bg-muted/30'
-      }`}
-      onClick={!editMode ? handleToggle : undefined}
+    <div
+      ref={setNodeRef}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        opacity: isDragging ? 0.5 : 1,
+      }}
     >
+      <Card
+        className={`relative overflow-hidden transition-all duration-200 ${
+          editMode
+            ? isDragging
+              ? 'border-primary/60 shadow-lg'
+              : 'border-border/60 cursor-default ring-2 ring-primary/20'
+            : !isOnline
+              ? 'opacity-50 border-destructive/30 cursor-not-allowed'
+              : 'cursor-pointer active:scale-[0.98]'
+        } ${
+          device.isOn && isOnline && !editMode
+            ? 'border-primary/50 bg-primary/5'
+            : 'bg-card hover:bg-muted/30'
+        }`}
+        onClick={!editMode ? handleToggle : undefined}
+      >
       <div className="p-3 flex items-center gap-3">
         {/* Drag handle — only in edit mode */}
         {editMode && (
           <div
-            {...dragHandleProps}
+            {...attributes.listeners}
             className="flex-shrink-0 cursor-grab active:cursor-grabbing text-muted-foreground touch-none"
             onClick={(e) => e.stopPropagation()}
           >
@@ -215,5 +228,6 @@ export function DeviceCard({ device, onToggle, onEdit, editMode, onToggleHalfWid
         )}
       </div>
     </Card>
+    </div>
   )
 }
