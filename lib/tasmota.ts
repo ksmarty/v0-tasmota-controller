@@ -5,6 +5,8 @@ export interface TasmotaDevice {
   isOn: boolean
   lastSeen: string | null
   type: 'switch' | 'light' | 'plug'
+  icon?: string
+  isOnline?: boolean
 }
 
 export async function sendTasmotaCommand(ip: string, command: string): Promise<boolean> {
@@ -38,5 +40,18 @@ export async function getDeviceStatus(ip: string): Promise<{ power: boolean } | 
   } catch (error) {
     console.error(`Failed to get status from ${ip}:`, error)
     return null
+  }
+}
+
+export async function checkDeviceHealth(ip: string): Promise<boolean> {
+  try {
+    const response = await fetch(`http://${ip}/cm?cmnd=Status`, {
+      method: 'GET',
+      mode: 'cors',
+      signal: AbortSignal.timeout(3000),
+    })
+    return response.ok
+  } catch {
+    return false
   }
 }
