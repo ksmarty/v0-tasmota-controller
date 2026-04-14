@@ -51,6 +51,10 @@ export function useDevices() {
     setDevices((prev) => prev.map((d) => ({ ...d, isOn })))
   }, [])
 
+  const reorderDevices = useCallback((newOrder: TasmotaDevice[]) => {
+    setDevices(newOrder)
+  }, [])
+
   return {
     devices,
     isLoaded,
@@ -58,5 +62,6 @@ export function useDevices() {
     removeDevice,
     updateDevice,
     setAllDevicesState,
+    reorderDevices,
   }
 }

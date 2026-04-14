@@ -1,13 +1,14 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { useDevices } from '@/hooks/use-devices'
 import { DeviceCard } from '@/components/device-card'
 import { AddDeviceDialog } from '@/components/add-device-dialog'
 import { EditDeviceDialog } from '@/components/edit-device-dialog'
 import { WholeHomeControls } from '@/components/whole-home-controls'
 import { AppSidebar } from '@/components/app-sidebar'
-import { Zap } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Zap, LayoutGrid, Check } from 'lucide-react'
 import type { TasmotaDevice } from '@/lib/tasmota'
 import { checkDeviceHealth } from '@/lib/tasmota'
 
@@ -18,9 +19,14 @@ interface LogEntry {
 }
 
 export function TasmotaDashboard() {
-  const { devices, isLoaded, addDevice, removeDevice, updateDevice, setAllDevicesState } = useDevices()
+  const { devices, isLoaded, addDevice, removeDevice, updateDevice, setAllDevicesState, reorderDevices } = useDevices()
   const [editingDevice, setEditingDevice] = useState<TasmotaDevice | null>(null)
   const [logs, setLogs] = useState<LogEntry[]>([])
+  const [editMode, setEditMode] = useState(false)
+
+  // Drag state
+  const dragIndex = useRef<number | null>(null)
+  const dragOverIndex = useRef<number | null>(null)
 
   const addLog = useCallback((message: string, type: LogEntry['type'] = 'info') => {
     const timestamp = new Date().toLocaleTimeString()
@@ -30,7 +36,7 @@ export function TasmotaDashboard() {
   const handleToggle = async (id: string, isOn: boolean) => {
     const device = devices.find((d) => d.id === id)
     const isOnline = await checkDeviceHealth(device?.ip || '')
-    
+
     if (device) {
       if (isOnline) {
         updateDevice(id, { isOn, lastSeen: new Date().toISOString(), isOnline: true })
@@ -55,9 +61,7 @@ export function TasmotaDashboard() {
   const handleDelete = (id: string) => {
     const device = devices.find((d) => d.id === id)
     removeDevice(id)
-    if (device) {
-      addLog(`Deleted device: ${device.name}`, 'info')
-    }
+    if (device) addLog(`Deleted device: ${device.name}`, 'info')
   }
 
   const handleAllToggle = (isOn: boolean) => {
@@ -66,18 +70,38 @@ export function TasmotaDashboard() {
   }
 
   const handleImportDevices = useCallback((importedDevices: TasmotaDevice[]) => {
-    // Clear existing devices and add imported ones
     devices.forEach((d) => removeDevice(d.id))
     importedDevices.forEach((device) => {
-      addDevice({
-        name: device.name,
-        ip: device.ip,
-        type: device.type,
-        icon: device.icon,
-      })
+      addDevice({ name: device.name, ip: device.ip, type: device.type, icon: device.icon })
     })
     addLog(`Imported ${importedDevices.length} devices`, 'success')
   }, [devices, removeDevice, addDevice, addLog])
+
+  const handleToggleHalfWidth = (id: string) => {
+    const device = devices.find((d) => d.id === id)
+    if (device) updateDevice(id, { halfWidth: !device.halfWidth })
+  }
+
+  // Drag handlers
+  const handleDragStart = (index: number) => {
+    dragIndex.current = index
+  }
+
+  const handleDragEnter = (index: number) => {
+    dragOverIndex.current = index
+  }
+
+  const handleDragEnd = () => {
+    if (dragIndex.current === null || dragOverIndex.current === null) return
+    if (dragIndex.current === dragOverIndex.current) return
+
+    const reordered = [...devices]
+    const [moved] = reordered.splice(dragIndex.current, 1)
+    reordered.splice(dragOverIndex.current, 0, moved)
+    reorderDevices(reordered)
+    dragIndex.current = null
+    dragOverIndex.current = null
+  }
 
   const activeCount = devices.filter((d) => d.isOn).length
 
@@ -94,8 +118,8 @@ export function TasmotaDashboard() {
       <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-10 safe-top">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <AppSidebar 
-              logs={logs} 
+            <AppSidebar
+              logs={logs}
               onClearLogs={() => setLogs([])}
               deviceCount={devices.length}
               activeCount={activeCount}
@@ -109,18 +133,36 @@ export function TasmotaDashboard() {
               <h1 className="font-semibold text-foreground text-sm">Tasmota Controller</h1>
             </div>
           </div>
-          {devices.length > 0 && (
-            <AddDeviceDialog onAdd={handleAddDevice} variant="compact" />
-          )}
+
+          <div className="flex items-center gap-1">
+            {devices.length > 0 && (
+              <Button
+                variant={editMode ? 'default' : 'ghost'}
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => setEditMode((v) => !v)}
+                title={editMode ? 'Done' : 'Edit layout'}
+              >
+                {editMode ? <Check className="h-4 w-4" /> : <LayoutGrid className="h-4 w-4" />}
+              </Button>
+            )}
+            {devices.length > 0 && !editMode && (
+              <AddDeviceDialog onAdd={handleAddDevice} variant="compact" />
+            )}
+          </div>
         </div>
       </header>
 
       <main className="max-w-5xl mx-auto px-4 py-4 space-y-4 safe-bottom">
-        {devices.length > 0 && (
-          <WholeHomeControls 
-            devices={devices} 
-            onAllToggle={handleAllToggle}
-          />
+        {devices.length > 0 && !editMode && (
+          <WholeHomeControls devices={devices} onAllToggle={handleAllToggle} />
+        )}
+
+        {editMode && (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/40 rounded-lg px-3 py-2">
+            <LayoutGrid className="h-3.5 w-3.5 flex-shrink-0" />
+            <span>Drag cards to reorder. Tap <strong className="text-foreground">columns</strong> icon to toggle half-width.</span>
+          </div>
         )}
 
         {devices.length === 0 ? (
@@ -135,14 +177,28 @@ export function TasmotaDashboard() {
             <AddDeviceDialog onAdd={handleAddDevice} variant="empty" />
           </div>
         ) : (
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {devices.map((device) => (
-              <DeviceCard
+          <div className="grid grid-cols-2 gap-2">
+            {devices.map((device, index) => (
+              <div
                 key={device.id}
-                device={device}
-                onToggle={handleToggle}
-                onEdit={setEditingDevice}
-              />
+                draggable={editMode}
+                onDragStart={() => handleDragStart(index)}
+                onDragEnter={() => handleDragEnter(index)}
+                onDragEnd={handleDragEnd}
+                onDragOver={(e) => e.preventDefault()}
+                className={`${device.halfWidth ? 'col-span-1' : 'col-span-2'} transition-opacity ${
+                  editMode ? 'opacity-100' : ''
+                }`}
+              >
+                <DeviceCard
+                  device={device}
+                  onToggle={handleToggle}
+                  onEdit={setEditingDevice}
+                  editMode={editMode}
+                  onToggleHalfWidth={handleToggleHalfWidth}
+                  dragHandleProps={{}}
+                />
+              </div>
             ))}
           </div>
         )}
