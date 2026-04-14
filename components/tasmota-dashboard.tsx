@@ -41,8 +41,12 @@ export function TasmotaDashboard() {
   const [editMode, setEditMode] = useState(false)
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { distance: 8 }),
-    useSensor(TouchSensor, { distance: 8 }),
+    useSensor(PointerSensor, {
+      activationConstraint: { distance: 8 },
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 200, tolerance: 8 },
+    }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   )
 

@@ -97,7 +97,10 @@ export function DeviceCard({ device, onToggle, onEdit, editMode, onToggleHalfWid
   const [isLoading, setIsLoading] = useState(false)
   const [isOnline, setIsOnline] = useState(true)
 
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useSortable({ id: device.id })
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useSortable({
+    id: device.id,
+    disabled: !editMode,
+  })
 
   const customIcon = device.icon ? deviceIcons[device.icon] : null
   const Icon = customIcon || typeIcons[device.type]
@@ -130,6 +133,8 @@ export function DeviceCard({ device, onToggle, onEdit, editMode, onToggleHalfWid
       style={{
         transform: CSS.Transform.toString(transform),
         opacity: isDragging ? 0.5 : 1,
+        userSelect: 'none',
+        WebkitUserSelect: 'none',
       }}
     >
       <Card
@@ -152,8 +157,9 @@ export function DeviceCard({ device, onToggle, onEdit, editMode, onToggleHalfWid
         {/* Drag handle — only in edit mode */}
         {editMode && (
           <div
-            {...attributes.listeners}
-            className="flex-shrink-0 cursor-grab active:cursor-grabbing text-muted-foreground touch-none"
+            {...attributes}
+            {...listeners}
+            className="flex-shrink-0 cursor-grab active:cursor-grabbing text-muted-foreground touch-none select-none"
             onClick={(e) => e.stopPropagation()}
           >
             <GripVertical className="h-5 w-5" />
