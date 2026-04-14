@@ -19,7 +19,7 @@ interface LogEntry {
 }
 
 export function TasmotaDashboard() {
-  const { devices, isLoaded, addDevice, removeDevice, updateDevice, setAllDevicesState, reorderDevices } = useDevices()
+  const { devices, isLoaded, addDevice, removeDevice, updateDevice, setAllDevicesState, reorderDevices, loadDemoDevices } = useDevices()
   const [editingDevice, setEditingDevice] = useState<TasmotaDevice | null>(null)
   const [logs, setLogs] = useState<LogEntry[]>([])
   const [editMode, setEditMode] = useState(false)
@@ -125,6 +125,7 @@ export function TasmotaDashboard() {
               activeCount={activeCount}
               devices={devices}
               onImportDevices={handleImportDevices}
+              onLoadDemo={() => { loadDemoDevices(); addLog('Demo devices loaded', 'info') }}
             />
             <div className="flex items-center gap-2">
               <div className="p-1.5 rounded-lg bg-primary text-primary-foreground">
