@@ -40,8 +40,8 @@ export function AppSidebar({ logs, onClearLogs, deviceCount, activeCount, device
           <Menu className="h-5 w-5" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-80 p-0 flex flex-col">
-        <SheetHeader className="p-4 border-b border-border safe-top">
+      <SheetContent side="left" className="w-80 p-0 flex flex-col safe-top">
+        <SheetHeader className="p-4 border-b border-border">
           <SheetTitle className="text-left">Menu</SheetTitle>
         </SheetHeader>
         
