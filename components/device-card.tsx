@@ -153,74 +153,87 @@ export function DeviceCard({ device, onToggle, onEdit, editMode, onToggleHalfWid
         }`}
         onClick={!editMode ? handleToggle : undefined}
       >
-        <div className="p-3 flex flex-col gap-2.5">
-
-          {/* Top row: drag handle (edit) or spacer, + action buttons */}
-          <div className="flex items-center justify-between">
-            {editMode ? (
-              <div
-                {...attributes}
-                {...listeners}
-                className="cursor-grab active:cursor-grabbing text-muted-foreground touch-none select-none"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <GripVertical className="h-4 w-4" />
-              </div>
-            ) : (
-              <div className="h-4 w-4" />
-            )}
-
-            <div className="flex items-center gap-0.5">
-              {editMode && (
-                <Button
-                  variant={device.halfWidth ? 'secondary' : 'ghost'}
-                  size="icon"
-                  className="h-7 w-7 text-muted-foreground hover:text-foreground"
-                  title={device.halfWidth ? 'Make full width' : 'Make half width'}
-                  onClick={(e) => { e.stopPropagation(); onToggleHalfWidth?.(device.id) }}
-                >
-                  <Columns2 className="h-3.5 w-3.5" />
-                </Button>
-              )}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 text-muted-foreground hover:text-foreground"
-                onClick={(e) => { e.stopPropagation(); onEdit(device) }}
-              >
-                <Settings className="h-3.5 w-3.5" />
-              </Button>
-            </div>
+      <div className="p-3 flex items-center gap-3">
+        {/* Drag handle — only in edit mode */}
+        {editMode && (
+          <div
+            {...attributes}
+            {...listeners}
+            className="flex-shrink-0 cursor-grab active:cursor-grabbing text-muted-foreground touch-none select-none"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <GripVertical className="h-5 w-5" />
           </div>
+        )}
 
-          {/* Icon */}
-          <div className={`p-2.5 rounded-xl self-start relative ${
-            device.isOn && isOnline && !editMode
-              ? 'bg-primary text-primary-foreground'
-              : 'bg-muted text-muted-foreground'
-          }`}>
-            {isLoading ? (
-              <Loader2 className="h-6 w-6 animate-spin" />
-            ) : (
-              <Icon className="h-6 w-6" />
-            )}
-            {!isOnline && (
-              <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-destructive rounded-full border-2 border-card" />
-            )}
-          </div>
-
-          {/* Name + status */}
-          <div className="min-w-0">
-            <h3 className="font-semibold text-foreground text-sm leading-tight break-words">{device.name}</h3>
-            <p className={`text-xs mt-0.5 font-medium ${
-              !isOnline ? 'text-destructive' : device.isOn ? 'text-primary' : 'text-muted-foreground'
-            }`}>
-              {!isOnline ? 'Offline' : device.isOn ? 'On' : 'Off'}
-            </p>
-          </div>
-
+        {/* Icon */}
+        <div className={`p-2.5 rounded-xl flex-shrink-0 relative ${
+          device.isOn && isOnline && !editMode
+            ? 'bg-primary text-primary-foreground'
+            : 'bg-muted text-muted-foreground'
+        }`}>
+          {isLoading ? (
+            <Loader2 className="h-6 w-6 animate-spin" />
+          ) : (
+            <Icon className="h-6 w-6" />
+          )}
+          {!isOnline && (
+            <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-destructive rounded-full border-2 border-card" />
+          )}
         </div>
-      </Card>
+
+        {/* Name + status */}
+        <div className="min-w-0 flex-1">
+          <h3 className="font-semibold text-foreground truncate text-sm leading-tight">{device.name}</h3>
+          <p className={`text-xs mt-0.5 font-medium ${
+            !isOnline ? 'text-destructive' : device.isOn ? 'text-primary' : 'text-muted-foreground'
+          }`}>
+            {!isOnline ? 'Offline' : device.isOn ? 'On' : 'Off'}
+          </p>
+        </div>
+
+        {/* Right actions */}
+        {editMode ? (
+          <div className="flex items-center gap-1">
+            <Button
+              variant={device.halfWidth ? 'secondary' : 'ghost'}
+              size="icon"
+              className="h-8 w-8 text-muted-foreground hover:text-foreground"
+              title={device.halfWidth ? 'Make full width' : 'Make half width'}
+              onClick={(e) => {
+                e.stopPropagation()
+                onToggleHalfWidth?.(device.id)
+              }}
+            >
+              <Columns2 className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-muted-foreground hover:text-foreground"
+              onClick={(e) => {
+                e.stopPropagation()
+                onEdit(device)
+              }}
+            >
+              <Settings className="h-4 w-4" />
+            </Button>
+          </div>
+        ) : (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+            onClick={(e) => {
+              e.stopPropagation()
+              onEdit(device)
+            }}
+          >
+            <Settings className="h-4 w-4" />
+          </Button>
+        )}
+      </div>
+    </Card>
     </div>
   )
 }
