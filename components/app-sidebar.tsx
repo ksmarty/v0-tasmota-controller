@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Menu, ScrollText, Info, Wifi, Trash2, FileJson } from 'lucide-react'
+import { Menu, ScrollText, Info, Wifi, Trash2, FileJson, FlaskConical } from 'lucide-react'
 import { ImportExportDialog } from '@/components/import-export'
 import type { TasmotaDevice } from '@/lib/tasmota'
 
@@ -27,9 +27,10 @@ interface AppSidebarProps {
   activeCount: number
   devices: TasmotaDevice[]
   onImportDevices: (devices: TasmotaDevice[]) => void
+  onLoadDemo: () => void
 }
 
-export function AppSidebar({ logs, onClearLogs, deviceCount, activeCount, devices, onImportDevices }: AppSidebarProps) {
+export function AppSidebar({ logs, onClearLogs, deviceCount, activeCount, devices, onImportDevices, onLoadDemo }: AppSidebarProps) {
   const [open, setOpen] = useState(false)
   const [importExportOpen, setImportExportOpen] = useState(false)
 
@@ -71,8 +72,8 @@ export function AppSidebar({ logs, onClearLogs, deviceCount, activeCount, device
             </div>
           </div>
 
-          {/* Import/Export Section */}
-          <div className="p-4 border-b border-border">
+          {/* Import/Export + Demo Section */}
+          <div className="p-4 border-b border-border space-y-2">
             <Button
               onClick={() => {
                 setImportExportOpen(true)
@@ -84,6 +85,18 @@ export function AppSidebar({ logs, onClearLogs, deviceCount, activeCount, device
             >
               <FileJson className="h-4 w-4" />
               Import / Export
+            </Button>
+            <Button
+              onClick={() => {
+                onLoadDemo()
+                setOpen(false)
+              }}
+              className="w-full justify-center gap-2"
+              variant="outline"
+              size="sm"
+            >
+              <FlaskConical className="h-4 w-4" />
+              Load Demo Devices
             </Button>
           </div>
 

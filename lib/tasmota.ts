@@ -7,6 +7,8 @@ export interface TasmotaDevice {
   type: 'switch' | 'light' | 'plug'
   icon?: string
   isOnline?: boolean
+  halfWidth?: boolean
+  order?: number
 }
 
 export async function sendTasmotaCommand(ip: string, command: string): Promise<boolean> {
